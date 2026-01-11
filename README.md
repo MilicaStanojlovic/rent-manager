@@ -77,7 +77,6 @@ Sistem omogućava:
 * verzionisanje dokumenata
 * čuvanje hash vrednosti i audit trail
 
-> Pravna validacija (e-potpis, državne integracije) nije u domenu osnovne verzije sistema i predviđena je kao **proširenje za diplomski rad**.
 
 ---
 
@@ -115,7 +114,7 @@ Sistem je projektovan kao **mikroservisna aplikacija** sa jasnom podelom odgovor
 
 ### 🧩 Predloženi mikroservisi:
 
-* 🔐 **Auth Service** – autentifikacija i autorizacija (JWT, RBAC)
+* 🔐 **Auth Service** – autentifikacija i autorizacija (JWT, Role-Based Access Control)
 * 🏠 **Property & Contract Service** – nekretnine i ugovori
 * 💸 **Payments Service** – obaveze i uplate
 * 🔧 **Maintenance Service** – kvarovi i zahtevi

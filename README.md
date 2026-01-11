@@ -1,171 +1,172 @@
-# 🐾 PetLink — A Platform for Finding Lost Pets  
-### 🔐 Chip Verification • 🤝 Trusted Partners • 🌍 Community Support
+# 🏠 RentManager
+
+### Digitalna platforma za upravljanje odnosom stanodavac–podstanar
 
 ---
 
-## 1. 🧩 Problem Description
-The loss of pets is a common problem, and the recovery process is often inefficient because information is scattered across multiple channels (📱 social networks, 📄 advertisements, 🏥 veterinary clinics, 🐶 pet shops).  
-A finder often has no **safe way** to contact the owner, while the owner lacks **reliable confirmation** that the finder has actually found their specific pet.  
+## 📌 Tip teme
 
-Additionally, veterinary clinics and pet shops are frequently the **first contact point** for found animals, yet they lack a standardized workflow for reporting and confirming chip data.
+**Samostalno definisana tema sa jasnim osloncem na mikroservisnu arhitekturu.**
+Tema je projektovana tako da u potpunosti zadovoljava zahteve projektnog zadatka na predmetu NTP, uz planirana proširenja koja omogućavaju izradu diplomskog rada.
+Tema **se prijavljuje kao samostalno definisana** kako bi se ostavio prostor za:
 
----
-
-## 2. 🎯 Solution Goals
-The goal is to develop a **web-based platform** that:
-
-- 🐕 allows owners to register pets (including microchip numbers) and activate **“Lost Mode”**
-- 📍 enables finders to report a found pet and initiate contact **without exposing private data**
-- 🤝 introduces **partner accounts** (veterinary clinics / pet shops) that can confirm chip scans (*“trusted scan”*)
-- 🌱 supports future **community-driven features** (dog walking / volunteer search teams) as a bachelor thesis extension
+* funkcionalna i arhitektonska proširenja
+* istraživački doprinos
+* izradu diplomskog rada
 
 ---
 
-## 3. ✨ Contribution / Originality
-Unlike traditional *pet finder* solutions, **PetLink** introduces:
+## 🧩 1. Uvod i motivacija
 
-- 🔒 **Secure contact (privacy-first):**  
-  The finder submits a chip/identifier → the system sends a contact request → the owner decides how to respond.
-- 🏥 **Partner-based verification:**  
-  Clinics and pet shops confirm chip scans and assign a **trusted status** to reports.
-- 🕒 **Event timeline:**  
-  Every step (lost report, found report, scan confirmation, pickup agreement) is stored as an auditable event.
+Izdavanje nekretnina je veoma rasprostranjena praksa, ali se u velikom broju slučajeva i dalje oslanja na **neformalne i neorganizovane procese**.
+Ugovori se često čuvaju lokalno ili u papirnom obliku, evidencija uplata se vodi ručno, dok se prijava kvarova i komunikacija između stanodavca i podstanara odvija putem poruka i poziva, bez centralizovane evidencije i istorije.
 
----
+Ovakav način rada dovodi do:
 
-## 4. 🛠️ Technologies
-- ⚙️ **Backend:** Rust (Axum or Actix-web), Tokio async runtime  
-- 🗄️ **Databases:** PostgreSQL (per service), Redis (optional caching & rate limiting)  
-- 🔄 **Communication:** REST (initial), async messaging (NATS / RabbitMQ) — thesis extension  
-- 🎨 **Frontend:** Angular (TypeScript)  
-- 🔐 **Authentication:** JWT + RBAC (role-based access control)  
-- ➕ **Extra features:** QR codes, maps & geolocation, image uploads  
-- 📦 **Deployment:** Docker / docker-compose (optional, +10 points)
+* ❌ nesporazuma oko uplata i obaveza
+* ❌ gubitka dokumentacije
+* ❌ nepostojanja dokaza o izvršenim obavezama
+* ❌ nedostatka transparentnosti i poverenja
+
+**RentManager** ima za cilj da digitalizuje i centralizuje ovaj proces kroz moderan web sistem.
 
 ---
 
-## 5. 🧱 System Architecture (Microservices)
-The system follows a **microservice architecture** with at least **4 independent services**, each owning its own database.
+## 🎯 2. Problem koji se rešava
 
-### 5.1 🔐 Auth Service
-**Responsibilities:**
-- user registration & login
-- JWT token issuance and validation
-- RBAC (OWNER, FINDER, PARTNER, WALKER, ADMIN)
+Glavni problemi koje sistem adresira su:
 
-**Data:**  
-`users`, `roles`, `verification_requests`
+* 📄 Neorganizovano čuvanje ugovora o zakupu
+* 💸 Ručno i nepouzdano praćenje uplata i dugovanja
+* 🔧 Neefikasna prijava i praćenje kvarova
+* 🕒 Nepostojanje istorije promena i događaja
+* 🔐 Nejasna prava i odgovornosti korisnika
 
 ---
 
-### 5.2 🐕 Pet Registry Service
-**Responsibilities:**
-- CRUD operations for pets (profile, photos, distinguishing marks)
-- microchip storage & privacy settings
-- pet ownership management
+## 💡 3. Predlog rešenja
 
-**Data:**  
-`pets`, `chips`, `ownership`, `privacy_settings`
+RentManager je **web aplikacija zasnovana na mikroservisnoj arhitekturi** koja omogućava:
 
----
+* digitalnu evidenciju ugovora o zakupu
+* praćenje mesečnih obaveza i uplata
+* prijavu i praćenje kvarova
+* transparentnu komunikaciju između strana
+* auditabilnu istoriju svih događaja
 
-### 5.3 🚨 Lost & Found (Cases) Service
-**Responsibilities:**
-- creation of lost cases & found reports
-- **claim flow** (finder → owner contact request)
-- case status tracking & event timeline
-
-**Data:**  
-`cases`, `reports`, `case_events`
+Sistem je dizajniran kao **generičko i višekorisničko rešenje** koje može koristiti veliki broj nezavisnih korisnika.
 
 ---
 
-### 5.4 🏥 Partners Service (Vet Clinics / Pet Shops)
-**Responsibilities:**
-- partner profile & location management
-- chip scan confirmation (*trusted scan*)
-- linking scans to cases
+## 👥 4. Korisničke uloge
 
-**Data:**  
-`partners`, `partner_locations`, `scan_confirmations`
+* 🏠 **LANDLORD** – stanodavac
+* 👤 **TENANT** – podstanar
+* 🛡️ **SYSTEM_ADMIN** – administrator sistema
 
----
-
-### 5.5 🚶‍♂️ (Bachelor Thesis Extension) Walks & Community Service
-**Responsibilities:**
-- volunteer search & walking requests
-- reputation and rating system
-
-**Data:**  
-`search_tasks`, `walk_jobs`, `ratings`
+Uloge definišu dozvole, dok se **pristup konkretnim podacima ostvaruje isključivo kroz ugovorni odnos**, čime se sprečava neovlašćen pristup.
 
 ---
 
-## 6. 📋 Functional Requirements (Use Cases)
+## 📄 5. Digitalni ugovori
 
-### 👤 Owner (OWNER)
-- register account & create pet profile
-- activate **Lost Mode**
-- manage found reports
-- approve / reject contact requests
+Sistem omogućava:
 
-### 🔍 Finder (FINDER)
-- report found pet (📍 location + 📷 photo)
-- submit chip/identifier
-- track request status (pending / approved / declined)
+* generisanje ugovora u **PDF formatu** na osnovu šablona
+* upload potpisane verzije ugovora
+* verzionisanje dokumenata
+* čuvanje hash vrednosti i audit trail
 
-### 🏥 Partner (PARTNER)
-- manage partner profile & locations
-- confirm chip scans
-- optionally add non-medical notes
-
-### 🛡️ Administrator (ADMIN)
-- moderate reports
-- resolve disputes
-- manage partner verification
+> Pravna validacija (e-potpis, državne integracije) nije u domenu osnovne verzije sistema i predviđena je kao **proširenje za diplomski rad**.
 
 ---
 
-## 7. ⚖️ Non-Functional Requirements
-- 🔐 Security: argon2 password hashing, JWT, rate limiting
-- 🕵️ Privacy: owner contact details are never publicly visible
-- 📜 Audit trail: persistent event timelines
-- 📈 Scalability: ready for event-driven architecture
+## 💰 6. Evidencija uplata i obaveza
+
+RentManager modeluje:
+
+* mesečne obaveze (kirija, režije)
+* fiksne i promenljive iznose
+* rokove plaćanja
+* evidenciju uplata (sa dokazima – slike / dokumenti)
+
+Sistem omogućava pregled:
+
+* izmirenih obaveza
+* kašnjenja
+* ukupnog dugovanja po periodu
 
 ---
 
-## 8. 🧮 Grading Criteria Mapping (NTP)
-- ✅ Microservices (4+) + databases + CRUD + auth + communication → **60 points**
-- ➕ At least 2 additional features → **10 points**
-  - QR code generation
-  - Maps & geolocation
-  - (optional) Image uploads
-- 🚀 At least 1 advanced feature → **10 points**
-  - Dockerized services
-  - or async messaging (NATS / RabbitMQ)
+## 🔧 7. Prijava kvarova i zahteva
+
+Podstanari mogu:
+
+* prijaviti kvar ili zahtev
+* pratiti status (prijavljeno → u obradi → rešeno)
+
+Sve promene statusa se beleže u **istoriji događaja**.
 
 ---
 
-## 9. 🗺️ Implementation Plan
+## 🧱 8. Arhitektura sistema
 
-### 🧪 MVP (Project Phase)
-- Auth + Registry + Cases + Partners
-- Lost/found workflow + trusted scan
-- Angular frontend
-- QR codes + map support
+Sistem je projektovan kao **mikroservisna aplikacija** sa jasnom podelom odgovornosti.
 
-### 🎓 Bachelor Thesis Extension
-- Community & walks service
-- Event-driven architecture
-- Performance & analytics dashboards
-- Optional Python ML module for report matching
+### 🧩 Predloženi mikroservisi:
+
+* 🔐 **Auth Service** – autentifikacija i autorizacija (JWT, RBAC)
+* 🏠 **Property & Contract Service** – nekretnine i ugovori
+* 💸 **Payments Service** – obaveze i uplate
+* 🔧 **Maintenance Service** – kvarovi i zahtevi
+
+Svaki servis poseduje:
+
+* sopstvenu bazu podataka
+* REST API
+* jasno definisan domen
+
+---
+
+## 🛠️ 9. Tehnologije
+
+### ⚙️ Backend
+
+* **Rust** (obavezno)
+* Axum (web framework)
+
+### 🗄️ Baza podataka
+
+* PostgreSQL (po servisu)
+
+### 🎨 Frontend
+
+* Web aplikacija (npr. Angular)
+
+### 🧠 Opciono (proširenje)
+
+* Python modul za analitiku i predikciju kašnjenja uplata
 
 ---
 
-## 10. ▶️ Local Setup
-- Each service uses its own `.env` file
-- Optional `docker-compose` for local deployment
-- Angular frontend communicates with APIs directly or via gateway
+## 🧪 10. Planirani dodatni zahtevi
+
+### ➕ Dodatne funkcionalnosti:
+
+* 📄 Generisanje PDF dokumenata
+* 🖼️ Rad sa slikama (dokazi uplata, dokumenti)
+
+### 🚀 Napredni zahtevi:
+
+* 📜 Event sourcing (istorija događaja)
+* ili 🧠 CQRS / analitika
 
 ---
+
+## 🎓 11. Proširenja za diplomski rad
+
+* napredni arhitektonski šabloni (CQRS, event sourcing)
+* AI modul za predikciju problema sa plaćanjem
+* notifikacije (email)
+* detaljna analitika i izveštaji
 

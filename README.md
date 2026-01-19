@@ -50,6 +50,7 @@ RentManager je **web aplikacija zasnovana na mikroservisnoj arhitekturi** koja o
 
 * digitalnu evidenciju ugovora o zakupu
 * praćenje mesečnih obaveza i uplata
+* slanje email notifikacija (npr. kreiranje/istek ugovora, rokovi i kašnjenja uplata, promena statusa kvara, nove poruke/aktivnosti)
 * prijavu i praćenje kvarova
 * transparentnu komunikaciju između strana
 * auditabilnu istoriju svih događaja
@@ -118,6 +119,9 @@ Sistem je projektovan kao **mikroservisna aplikacija** sa jasnom podelom odgovor
 * 🏠 **Property & Contract Service** – nekretnine i ugovori
 * 💸 **Payments Service** – obaveze i uplate
 * 🔧 **Maintenance Service** – kvarovi i zahtevi
+* 📧 **Notification Service** – email notifikacije (šabloni, slanje, retry, log/status isporuke)
+
+Ostali servisi emituju događaje (npr. kašnjenje uplate, promena statusa kvara), a Notification Service šalje odgovarajuće email-ove.
 
 Svaki servis poseduje:
 
@@ -166,6 +170,5 @@ Svaki servis poseduje:
 
 * napredni arhitektonski šabloni (CQRS, event sourcing)
 * AI modul za predikciju problema sa plaćanjem
-* notifikacije (email)
 * detaljna analitika i izveštaji
 

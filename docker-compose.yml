@@ -1,0 +1,203 @@
+services:
+  # ─── PostgreSQL baze (jedna po servisu) ───
+
+  db-auth:
+    image: postgres:16-alpine
+    container_name: rent-db-auth
+    environment:
+      POSTGRES_DB: rent_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-property:
+    image: postgres:16-alpine
+    container_name: rent-db-property
+    environment:
+      POSTGRES_DB: rent_property
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - db-property-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-payments:
+    image: postgres:16-alpine
+    container_name: rent-db-payments
+    environment:
+      POSTGRES_DB: rent_payments
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - db-payments-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-maintenance:
+    image: postgres:16-alpine
+    container_name: rent-db-maintenance
+    environment:
+      POSTGRES_DB: rent_maintenance
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5436:5432"
+    volumes:
+      - db-maintenance-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db-notifications:
+    image: postgres:16-alpine
+    container_name: rent-db-notifications
+    environment:
+      POSTGRES_DB: rent_notifications
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5437:5432"
+    volumes:
+      - db-notifications-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─── Rust mikroservisi ───
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: auth-service
+    container_name: rent-auth-service
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-auth:5432/rent_auth
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      RUST_LOG: info
+    depends_on:
+      db-auth:
+        condition: service_healthy
+
+  property-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: property-service
+    container_name: rent-property-service
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-property:5432/rent_property
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      RUST_LOG: info
+    depends_on:
+      db-property:
+        condition: service_healthy
+
+  payments-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: payments-service
+    container_name: rent-payments-service
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-payments:5432/rent_payments
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      RUST_LOG: info
+    depends_on:
+      db-payments:
+        condition: service_healthy
+
+  maintenance-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: maintenance-service
+    container_name: rent-maintenance-service
+    ports:
+      - "8004:8004"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-maintenance:5432/rent_maintenance
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      RUST_LOG: info
+    depends_on:
+      db-maintenance:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: notification-service
+    container_name: rent-notification-service
+    ports:
+      - "8005:8005"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-notifications:5432/rent_notifications
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      FROM_EMAIL: ${FROM_EMAIL:-noreply@rentmanager.rs}
+      FROM_NAME: ${FROM_NAME:-RentManager}
+      RUST_LOG: info
+    depends_on:
+      db-notifications:
+        condition: service_healthy
+
+  # ─── Angular frontend ───
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rent-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - auth-service
+      - property-service
+      - payments-service
+      - maintenance-service
+      - notification-service
+
+volumes:
+  db-auth-data:
+  db-property-data:
+  db-payments-data:
+  db-maintenance-data:
+  db-notifications-data:

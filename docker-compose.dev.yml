@@ -1,0 +1,82 @@
+# Pokreni samo baze za lokalni razvoj:
+#   docker-compose -f docker-compose.dev.yml up -d
+
+services:
+  db-auth:
+    image: postgres:16-alpine
+    container_name: rent-db-auth
+    environment:
+      POSTGRES_DB: rent_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-auth-data:/var/lib/postgresql/data
+
+  db-property:
+    image: postgres:16-alpine
+    container_name: rent-db-property
+    environment:
+      POSTGRES_DB: rent_property
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - db-property-data:/var/lib/postgresql/data
+
+  db-payments:
+    image: postgres:16-alpine
+    container_name: rent-db-payments
+    environment:
+      POSTGRES_DB: rent_payments
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - db-payments-data:/var/lib/postgresql/data
+
+  db-maintenance:
+    image: postgres:16-alpine
+    container_name: rent-db-maintenance
+    environment:
+      POSTGRES_DB: rent_maintenance
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5436:5432"
+    volumes:
+      - db-maintenance-data:/var/lib/postgresql/data
+
+  db-notifications:
+    image: postgres:16-alpine
+    container_name: rent-db-notifications
+    environment:
+      POSTGRES_DB: rent_notifications
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5437:5432"
+    volumes:
+      - db-notifications-data:/var/lib/postgresql/data
+
+  db-messages:
+    image: postgres:16-alpine
+    container_name: rent-db-messages
+    environment:
+      POSTGRES_DB: rent_messages
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5438:5432"
+    volumes:
+      - db-messages-data:/var/lib/postgresql/data
+volumes:
+  db-auth-data:
+  db-property-data:
+  db-payments-data:
+  db-maintenance-data:
+  db-notifications-data:
+  db-messages-data:

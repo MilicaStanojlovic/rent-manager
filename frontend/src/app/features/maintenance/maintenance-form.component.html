@@ -1,0 +1,78 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Prijava kvara</h1>
+    <a routerLink="/maintenance" class="btn btn-secondary">Nazad</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <div class="card">
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="property_id">Nekretnina</label>
+        <select id="property_id" class="form-control" [(ngModel)]="form.property_id"
+          name="property_id" required (ngModelChange)="onPropertyChange()">
+          <option value="">-- Izaberite nekretninu --</option>
+          @for (p of properties(); track p.id) {
+            <option [value]="p.id">{{ p.name }} — {{ p.address }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="title">Naslov</label>
+        <input id="title" class="form-control" [(ngModel)]="form.title" name="title" required
+          placeholder="npr. Curenje vode u kupatilu">
+      </div>
+
+      <div class="form-group">
+        <label for="description">Opis problema</label>
+        <textarea id="description" class="form-control" [(ngModel)]="form.description" name="description"
+          required minlength="10" rows="4"
+          placeholder="Detaljno opišite problem..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="priority">Prioritet</label>
+          <select id="priority" class="form-control" [(ngModel)]="form.priority" name="priority">
+            <option value="LOW">Nizak</option>
+            <option value="MEDIUM">Srednji</option>
+            <option value="HIGH">Visok</option>
+            <option value="URGENT">Hitan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category">Kategorija</label>
+          <select id="category" class="form-control" [(ngModel)]="form.category" name="category">
+            <option value="GENERAL">Opšte</option>
+            <option value="PLUMBING">Vodovod</option>
+            <option value="ELECTRICAL">Električna instalacija</option>
+            <option value="HVAC">Grejanje/Hlađenje</option>
+            <option value="OTHER">Ostalo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Slika kvara (opciono)</label>
+        <app-file-upload
+          label="Dodaj sliku kvara"
+          accept="image/jpeg,image/png,image/webp"
+          (uploaded)="form.image_url = $event"
+          (removed)="form.image_url = ''">
+        </app-file-upload>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/maintenance" class="btn btn-secondary">Otkaži</a>
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          @if (loading()) { <span class="spinner"></span> }
+          Prijavi kvar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

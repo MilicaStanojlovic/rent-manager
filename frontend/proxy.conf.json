@@ -1,0 +1,54 @@
+{
+  "/api/auth": {
+    "target": "http://localhost:8001",
+    "secure": false
+  },
+  "/api/properties": {
+    "target": "http://localhost:8002",
+    "secure": false
+  },
+  "/api/contracts": {
+    "target": "http://localhost:8002",
+    "secure": false
+  },
+  "/api/obligations": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/api/payments": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/api/payment-sync": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/api/uploads": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/api/analytics": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/uploads": {
+    "target": "http://localhost:8003",
+    "secure": false
+  },
+  "/api/maintenance": {
+    "target": "http://localhost:8004",
+    "secure": false
+  },
+  "/api/notifications": {
+    "target": "http://localhost:8005",
+    "secure": false
+  },
+  "/api/messages": {
+    "target": "http://localhost:8006",
+    "secure": false
+  },
+  "/api/audit": {
+    "target": "http://localhost:8002",
+    "secure": false
+  }
+}

@@ -1,0 +1,74 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Dobrodošli, {{ auth.user()?.first_name }}! 👋</h1>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Nekretnine</div>
+      <div class="stat-value">{{ properties().length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Aktivni ugovori</div>
+      <div class="stat-value">{{ activeContracts() }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Ukupno dugovanje</div>
+      <div class="stat-value">{{ summary()?.outstanding_amount?.toLocaleString() || 0 }} RSD</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Otvoreni kvarovi</div>
+      <div class="stat-value">{{ openMaintenance() }}</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h3>Nekretnine</h3>
+        @if (auth.isLandlord()) {
+          <a routerLink="/properties/new" class="btn btn-primary btn-sm">+ Nova</a>
+        }
+      </div>
+      @if (properties().length === 0) {
+        <div class="empty-state">
+          <span class="material-icons-outlined">apartment</span>
+          <p>Nema nekretnina</p>
+        </div>
+      }
+      @for (p of properties().slice(0, 5); track p.id) {
+        <div class="list-item">
+          <div>
+            <strong>{{ p.name }}</strong>
+            <span class="text-muted">{{ p.address }}, {{ p.city }}</span>
+          </div>
+          <span class="badge badge-info">{{ p.property_type }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Kvarovi</h3>
+        @if (auth.isTenant()) {
+          <a routerLink="/maintenance/new" class="btn btn-primary btn-sm">+ Prijavi</a>
+        }
+      </div>
+      @if (maintenanceRequests().length === 0) {
+        <div class="empty-state">
+          <span class="material-icons-outlined">build</span>
+          <p>Nema prijavljenih kvarova</p>
+        </div>
+      }
+      @for (m of maintenanceRequests().slice(0, 5); track m.id) {
+        <div class="list-item">
+          <div>
+            <strong>{{ m.title }}</strong>
+            <span class="text-muted">{{ m.category || 'GENERAL' }}</span>
+          </div>
+          <span class="badge" [class]="getStatusBadge(m.status)">{{ getStatusLabel(m.status) }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

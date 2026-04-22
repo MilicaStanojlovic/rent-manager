@@ -1,0 +1,80 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Kvarovi i zahtevi</h1>
+    @if (auth.isTenant()) {
+      <a routerLink="/maintenance/new" class="btn btn-primary">
+        <span class="material-icons-outlined">add</span> Prijavi kvar
+      </a>
+    }
+  </div>
+
+  <div class="card filter-card">
+    <div class="filter-row">
+      <select class="form-control filter-select" [(ngModel)]="statusFilter" (ngModelChange)="load()">
+        <option value="">Svi statusi</option>
+        <option value="REPORTED">Prijavljeno</option>
+        <option value="IN_PROGRESS">U obradi</option>
+        <option value="RESOLVED">Rešeno</option>
+        <option value="CLOSED">Zatvoreno</option>
+      </select>
+      <select class="form-control filter-select" [(ngModel)]="priorityFilter" (ngModelChange)="load()">
+        <option value="">Svi prioriteti</option>
+        <option value="LOW">Nizak</option>
+        <option value="MEDIUM">Srednji</option>
+        <option value="HIGH">Visok</option>
+        <option value="URGENT">Hitan</option>
+      </select>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state"><span class="spinner"></span></div>
+  } @else if (requests().length === 0) {
+    <div class="card empty-state">
+      <span class="material-icons-outlined">build</span>
+      <p>Nema prijavljenih kvarova</p>
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Naslov</th>
+            <th>Kategorija</th>
+            <th>Prioritet</th>
+            <th>Status</th>
+            <th>Datum prijave</th>
+            @if (auth.isLandlord()) { <th>Akcija</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of requests(); track r.id) {
+            <tr>
+              <td>
+                <strong>{{ r.title }}</strong>
+                <div class="desc-preview">{{ r.description }}</div>
+              </td>
+              <td>{{ getCategoryLabel(r.category) }}</td>
+              <td><span class="badge" [class]="getPriorityBadge(r.priority)">{{ getPriorityLabel(r.priority) }}</span></td>
+              <td><span class="badge" [class]="getStatusBadge(r.status)">{{ getStatusLabel(r.status) }}</span></td>
+              <td>{{ r.created_at | slice:0:10 }}</td>
+              @if (auth.isLandlord()) {
+                <td class="actions-cell">
+                  @if (r.status === 'REPORTED') {
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(r.id, 'IN_PROGRESS')">Preuzmi</button>
+                  }
+                  @if (r.status === 'IN_PROGRESS') {
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(r.id, 'RESOLVED')">Reši</button>
+                  }
+                  @if (r.status === 'RESOLVED') {
+                    <button class="btn btn-sm btn-secondary" (click)="updateStatus(r.id, 'CLOSED')">Zatvori</button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

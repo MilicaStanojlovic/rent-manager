@@ -1,0 +1,66 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Ugovori</h1>
+    @if (auth.isLandlord()) {
+      <a routerLink="/contracts/new" class="btn btn-primary">
+        <span class="material-icons-outlined">add</span> Novi ugovor
+      </a>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state"><span class="spinner"></span></div>
+  } @else if (contracts().length === 0) {
+    <div class="card empty-state">
+      <span class="material-icons-outlined">description</span>
+      <p>Nema ugovora</p>
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nekretnina</th>
+            <th>Podstanar</th>
+            <th>Početak</th>
+            <th>Kraj</th>
+            <th>Kirija</th>
+            <th>Depozit</th>
+            <th>Status</th>
+            <th>Akcije</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of contracts(); track c.id) {
+            <tr>
+              <td>
+                <strong>{{ getPropertyName(c.property_id) }}</strong>
+              </td>
+              <td>
+                <div class="tenant-cell">
+                  <div class="avatar-sm">{{ getTenantInitials(c.tenant_id) }}</div>
+                  <span>{{ getTenantName(c.tenant_id) }}</span>
+                </div>
+              </td>
+              <td>{{ c.start_date }}</td>
+              <td>{{ c.end_date }}</td>
+              <td><strong>{{ c.monthly_rent | number:'1.0-0' }} RSD</strong></td>
+              <td>{{ c.deposit | number:'1.0-0' }} RSD</td>
+              <td>
+                <span class="badge" [class]="getStatusBadge(c.status)">{{ getStatusLabel(c.status) }}</span>
+              </td>
+              <td class="actions-cell">
+                <button class="btn btn-sm btn-secondary" (click)="downloadPdf(c.id)" title="Preuzmi PDF">
+                  <span class="material-icons-outlined icon-btn">picture_as_pdf</span>
+                </button>
+                @if (auth.isLandlord() && c.status === 'ACTIVE') {
+                  <button class="btn btn-sm btn-danger" (click)="terminateContract(c.id)">Raskini</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

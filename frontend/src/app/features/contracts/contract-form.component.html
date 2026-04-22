@@ -1,0 +1,117 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Novi ugovor</h1>
+    <a routerLink="/contracts" class="btn btn-secondary">Nazad</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <div class="card">
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="property_id">Nekretnina</label>
+        <select id="property_id" class="form-control" [(ngModel)]="form.property_id" name="property_id" required>
+          <option value="">-- Izaberite nekretninu --</option>
+          @for (p of properties(); track p.id) {
+            <option [value]="p.id">{{ p.name }} — {{ p.address }}, {{ p.city }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Searchable tenant picker -->
+      <div class="form-group">
+        <label>Podstanar</label>
+        <div class="tenant-picker">
+          @if (selectedTenant()) {
+            <div class="selected-tenant">
+              <div class="tenant-avatar">{{ selectedTenant()!.first_name[0] }}{{ selectedTenant()!.last_name[0] }}</div>
+              <div class="tenant-details">
+                <span class="tenant-name">{{ selectedTenant()!.first_name }} {{ selectedTenant()!.last_name }}</span>
+                <span class="tenant-email">{{ selectedTenant()!.email }}</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" (click)="clearTenant()">Promeni</button>
+            </div>
+          } @else {
+            <div class="search-box">
+              <span class="material-icons-outlined search-icon">search</span>
+              <input
+                type="text"
+                class="form-control search-input"
+                [(ngModel)]="tenantSearch"
+                name="tenantSearch"
+                placeholder="Pretraži po imenu, prezimenu ili email-u..."
+                (input)="onTenantSearch()"
+                (focus)="showDropdown = true"
+              >
+            </div>
+            @if (showDropdown && filteredTenants().length > 0) {
+              <div class="tenant-dropdown">
+                @for (t of filteredTenants(); track t.id) {
+                  <div class="tenant-option" (click)="selectTenant(t)">
+                    <div class="tenant-avatar-sm">{{ t.first_name[0] }}{{ t.last_name[0] }}</div>
+                    <div>
+                      <div class="tenant-opt-name">{{ t.first_name }} {{ t.last_name }}</div>
+                      <div class="tenant-opt-email">{{ t.email }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            @if (showDropdown && tenantSearch && filteredTenants().length === 0 && !tenantsLoading()) {
+              <div class="tenant-dropdown">
+                <div class="tenant-no-results">Nema rezultata za "{{ tenantSearch }}"</div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="start_date">Datum početka</label>
+          <input id="start_date" type="date" class="form-control" [(ngModel)]="form.start_date" name="start_date" required>
+        </div>
+        <div class="form-group">
+          <label for="end_date">Datum kraja</label>
+          <input id="end_date" type="date" class="form-control" [(ngModel)]="form.end_date" name="end_date" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="monthly_rent">Mesečna kirija (RSD)</label>
+          <input id="monthly_rent" type="number" class="form-control" [(ngModel)]="form.monthly_rent"
+            name="monthly_rent" required min="0" placeholder="npr. 35000">
+        </div>
+        <div class="form-group">
+          <label for="deposit">Depozit (RSD)</label>
+          <input id="deposit" type="number" class="form-control" [(ngModel)]="form.deposit"
+            name="deposit" required min="0" placeholder="npr. 35000">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Napomena (opciono)</label>
+        <textarea id="notes" class="form-control" [(ngModel)]="form.notes" name="notes"
+          placeholder="Dodatne napomene..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="payment_day">Dan dospeća obaveza (1-28)</label>
+        <input id="payment_day" type="number" class="form-control" [(ngModel)]="form.payment_day"
+          name="payment_day" min="1" max="28" placeholder="npr. 1 (prvi u mesecu)">
+        <span class="hint">Sistem će automatski generisati mesečne obaveze na ovaj dan</span>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/contracts" class="btn btn-secondary">Otkaži</a>
+        <button type="submit" class="btn btn-primary" [disabled]="loading() || !form.tenant_id">
+          @if (loading()) { <span class="spinner"></span> }
+          Kreiraj ugovor
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Nova nekretnina</h1>
+    <a routerLink="/properties" class="btn btn-secondary">Nazad</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <div class="card">
+    <form (ngSubmit)="onSubmit()">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="name">Naziv</label>
+          <input id="name" class="form-control" [(ngModel)]="form.name" name="name" required placeholder="npr. Stan u centru">
+        </div>
+        <div class="form-group">
+          <label for="property_type">Tip nekretnine</label>
+          <select id="property_type" class="form-control" [(ngModel)]="form.property_type" name="property_type">
+            <option value="APARTMENT">Stan</option>
+            <option value="HOUSE">Kuća</option>
+            <option value="STUDIO">Garsonjera</option>
+            <option value="COMMERCIAL">Poslovni prostor</option>
+            <option value="OTHER">Ostalo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Adresa</label>
+        <input id="address" class="form-control" [(ngModel)]="form.address" name="address" required placeholder="npr. Knez Mihailova 10">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="city">Grad</label>
+          <input id="city" class="form-control" [(ngModel)]="form.city" name="city" required placeholder="npr. Beograd">
+        </div>
+        <div class="form-group">
+          <label for="size_sqm">Površina (m²)</label>
+          <input id="size_sqm" type="number" class="form-control" [(ngModel)]="form.size_sqm" name="size_sqm" placeholder="npr. 65">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="rooms">Broj soba</label>
+        <input id="rooms" type="number" class="form-control" [(ngModel)]="form.rooms" name="rooms" placeholder="npr. 3">
+      </div>
+
+      <div class="form-group">
+        <label for="description">Opis (opciono)</label>
+        <textarea id="description" class="form-control" [(ngModel)]="form.description" name="description" placeholder="Kratak opis nekretnine..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/properties" class="btn btn-secondary">Otkaži</a>
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          @if (loading()) { <span class="spinner"></span> }
+          Sačuvaj
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

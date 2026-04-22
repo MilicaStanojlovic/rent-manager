@@ -1,0 +1,69 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Poruke</h1>
+  </div>
+
+  <div class="chat-layout">
+    <div class="conv-sidebar">
+      <div class="conv-header">Konverzacije</div>
+
+      @if (conversations().length === 0) {
+        <div class="conv-empty">
+          <span class="material-icons-outlined">chat_bubble_outline</span>
+          <p>Nema konverzacija</p>
+          <p class="hint">Konverzacije se kreiraju automatski po ugovoru</p>
+        </div>
+      }
+
+      @for (c of conversations(); track c.id) {
+        <div class="conv-item" [class.active]="activeConv()?.id === c.id" (click)="selectConversation(c)">
+          <div class="conv-avatar">{{ getOtherInitials(c) }}</div>
+          <div class="conv-info">
+            <div class="conv-name">{{ getOtherName(c) }}</div>
+            <div class="conv-preview">{{ c.last_message || 'Nema poruka' }}</div>
+          </div>
+          @if (c.unread_count > 0) {
+            <span class="unread-badge">{{ c.unread_count }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="msg-panel">
+      @if (!activeConv()) {
+        <div class="msg-empty">
+          <span class="material-icons-outlined">forum</span>
+          <p>Izaberite konverzaciju</p>
+        </div>
+      } @else {
+        <div class="msg-header">
+          <div class="msg-header-avatar">{{ getOtherInitials(activeConv()!) }}</div>
+          <div>
+            <div class="msg-header-name">{{ getOtherName(activeConv()!) }}</div>
+            <div class="msg-header-subject">{{ activeConv()!.subject || 'Konverzacija po ugovoru' }}</div>
+          </div>
+        </div>
+
+        <div class="msg-list" #messageList>
+          @if (messages().length === 0) {
+            <div class="msg-empty-chat"><p>Započnite konverzaciju</p></div>
+          }
+          @for (m of messages(); track m.id) {
+            <div class="msg-bubble" [class.msg-mine]="m.sender_id === currentUserId()" [class.msg-other]="m.sender_id !== currentUserId()">
+              <div class="msg-content">{{ m.content }}</div>
+              <div class="msg-time">{{ formatTime(m.created_at) }}</div>
+            </div>
+          }
+        </div>
+
+        <div class="msg-input">
+          <input class="form-control" [(ngModel)]="newMessage" placeholder="Napišite poruku..."
+            (keyup.enter)="send()" [disabled]="sending()">
+          <button class="btn btn-primary" (click)="send()" [disabled]="!newMessage.trim() || sending()">
+            <span class="material-icons-outlined">send</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

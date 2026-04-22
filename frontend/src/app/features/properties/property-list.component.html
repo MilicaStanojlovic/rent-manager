@@ -1,0 +1,55 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Nekretnine</h1>
+    @if (auth.isLandlord()) {
+      <a routerLink="/properties/new" class="btn btn-primary">
+        <span class="material-icons-outlined">add</span> Nova nekretnina
+      </a>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state"><span class="spinner"></span></div>
+  } @else if (properties().length === 0) {
+    <div class="card empty-state">
+      <span class="material-icons-outlined">apartment</span>
+      <p>Nema nekretnina</p>
+      @if (auth.isLandlord()) {
+        <a routerLink="/properties/new" class="btn btn-primary" style="margin-top:1rem">Dodaj prvu nekretninu</a>
+      }
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Naziv</th>
+            <th>Adresa</th>
+            <th>Grad</th>
+            <th>Tip</th>
+            <th>Površina</th>
+            <th>Sobe</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of properties(); track p.id) {
+            <tr>
+              <td><strong>{{ p.name }}</strong></td>
+              <td>{{ p.address }}</td>
+              <td>{{ p.city }}</td>
+              <td><span class="badge badge-info">{{ getTypeLabel(p.property_type) }}</span></td>
+              <td>{{ p.size_sqm ? p.size_sqm + ' m²' : '—' }}</td>
+              <td>{{ p.rooms || '—' }}</td>
+              <td>
+                <span class="badge" [class]="p.is_active ? 'badge-success' : 'badge-secondary'">
+                  {{ p.is_active ? 'Aktivan' : 'Neaktivan' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

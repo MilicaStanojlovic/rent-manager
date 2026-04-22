@@ -1,0 +1,36 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="auth-logo">🏠</span>
+      <h1>RentManager</h1>
+      <p>Prijavite se na svoj nalog</p>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="form-control"
+          [(ngModel)]="email" name="email" required placeholder="vas@email.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Lozinka</label>
+        <input id="password" type="password" class="form-control"
+          [(ngModel)]="password" name="password" required placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+        @if (loading()) { <span class="spinner"></span> }
+        Prijavi se
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Nemate nalog? <a routerLink="/register">Registrujte se</a>
+    </p>
+  </div>
+</div>

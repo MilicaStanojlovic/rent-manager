@@ -1,0 +1,127 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Uplate i obaveze</h1>
+  </div>
+
+  @if (summary()) {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Ukupno obaveza</div>
+        <div class="stat-value">{{ summary()!.total_obligations }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ukupan iznos</div>
+        <div class="stat-value">{{ summary()!.total_amount | number:'1.0-0' }} RSD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plaćeno</div>
+        <div class="stat-value stat-success">{{ summary()!.paid_amount | number:'1.0-0' }} RSD</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Dugovanje</div>
+        <div class="stat-value stat-danger">{{ summary()!.outstanding_amount | number:'1.0-0' }} RSD</div>
+      </div>
+    </div>
+  }
+
+  <div class="card filter-card">
+    <select class="form-control filter-select" [(ngModel)]="statusFilter" (ngModelChange)="loadObligations()">
+      <option value="">Svi statusi</option>
+      <option value="PENDING">Na čekanju</option>
+      <option value="PAID">Plaćeno</option>
+      <option value="OVERDUE">Zakasnelo</option>
+      <option value="PARTIALLY_PAID">Delimično</option>
+    </select>
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state"><span class="spinner"></span></div>
+  } @else if (obligations().length === 0) {
+    <div class="card empty-state">
+      <span class="material-icons-outlined">payments</span>
+      <p>Nema obaveza</p>
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tip</th>
+            <th>Iznos</th>
+            <th>Rok</th>
+            <th>Status</th>
+            <th>Opis</th>
+            @if (auth.isTenant()) { <th>Akcija</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of obligations(); track o.id) {
+            <tr>
+              <td><span class="badge badge-info">{{ getTypeLabel(o.obligation_type) }}</span></td>
+              <td><strong>{{ o.amount | number:'1.0-0' }} RSD</strong></td>
+              <td>{{ o.due_date }}</td>
+              <td><span class="badge" [class]="getStatusBadge(o.status)">{{ getStatusLabel(o.status) }}</span></td>
+              <td>{{ o.description || '—' }}</td>
+              @if (auth.isTenant()) {
+                <td>
+                  @if (o.status !== 'PAID') {
+                    <button class="btn btn-sm btn-primary" (click)="openPayment(o)">Plati</button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Payment modal -->
+  @if (payingObligation()) {
+    <div class="modal-overlay" (click)="closePayment()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3>Uplata</h3>
+        <p class="modal-sub">{{ getTypeLabel(payingObligation()!.obligation_type) }} — {{ payingObligation()!.amount | number:'1.0-0' }} RSD</p>
+
+        @if (payError()) { <div class="alert alert-danger">{{ payError() }}</div> }
+
+        <div class="form-group">
+          <label>Iznos (RSD)</label>
+          <input type="number" class="form-control" [(ngModel)]="payForm.amount" min="1">
+        </div>
+        <div class="form-group">
+          <label>Datum uplate</label>
+          <input type="date" class="form-control" [(ngModel)]="payForm.payment_date">
+        </div>
+        <div class="form-group">
+          <label>Način plaćanja</label>
+          <select class="form-control" [(ngModel)]="payForm.payment_method">
+            <option value="TRANSFER">Prenos</option>
+            <option value="CASH">Gotovina</option>
+            <option value="CARD">Kartica</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Napomena</label>
+          <input class="form-control" [(ngModel)]="payForm.note" placeholder="opciono">
+        </div>
+        <div class="form-group">
+          <label>Dokaz uplate (opciono)</label>
+          <app-file-upload
+            label="Dodaj sliku ili PDF potvrde"
+            (uploaded)="payForm.proof_url = $event"
+            (removed)="payForm.proof_url = ''">
+          </app-file-upload>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" (click)="closePayment()">Otkaži</button>
+          <button class="btn btn-primary" (click)="submitPayment()" [disabled]="payLoading()">
+            @if (payLoading()) { <span class="spinner"></span> }
+            Potvrdi
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

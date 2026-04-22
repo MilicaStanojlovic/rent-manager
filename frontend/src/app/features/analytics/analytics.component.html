@@ -1,0 +1,189 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Analitika</h1>
+    <div class="year-select">
+      <label>Godina:</label>
+      <select class="form-control" [(ngModel)]="selectedYear" (ngModelChange)="loadMonthly()">
+        @for (y of years; track y) {
+          <option [value]="y">{{ y }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Overview Stats -->
+  @if (overview()) {
+    <div class="stats-grid-5">
+      <div class="stat-card accent-blue">
+        <div class="stat-icon"><span class="material-icons-outlined">description</span></div>
+        <div class="stat-label">Aktivni ugovori</div>
+        <div class="stat-value">{{ overview()!.active_contracts }} / {{ overview()!.total_contracts }}</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-icon"><span class="material-icons-outlined">account_balance_wallet</span></div>
+        <div class="stat-label">Naplaćeno</div>
+        <div class="stat-value">{{ overview()!.collected_revenue | number:'1.0-0' }} RSD</div>
+      </div>
+      <div class="stat-card accent-orange">
+        <div class="stat-icon"><span class="material-icons-outlined">pending</span></div>
+        <div class="stat-label">Neizmireno</div>
+        <div class="stat-value">{{ overview()!.outstanding_amount | number:'1.0-0' }} RSD</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-icon"><span class="material-icons-outlined">warning</span></div>
+        <div class="stat-label">Zakasnelo</div>
+        <div class="stat-value">{{ overview()!.overdue_count }} ({{ overview()!.overdue_amount | number:'1.0-0' }} RSD)</div>
+      </div>
+      <div class="stat-card accent-purple">
+        <div class="stat-icon"><span class="material-icons-outlined">speed</span></div>
+        <div class="stat-label">Stopa naplate</div>
+        <div class="stat-value">{{ overview()!.collection_rate | number:'1.1-1' }}%</div>
+      </div>
+    </div>
+  }
+
+  <div class="grid-2">
+    <!-- Monthly Breakdown -->
+    <div class="card">
+      <h3 class="card-title">Mesečni pregled ({{ selectedYear }})</h3>
+      @if (monthly().length === 0) {
+        <div class="empty-state"><p>Nema podataka za {{ selectedYear }}</p></div>
+      } @else {
+        <div class="chart-container">
+          @for (m of monthly(); track m.month) {
+            <div class="bar-row">
+              <div class="bar-label">{{ getMonthName(m.month) }}</div>
+              <div class="bar-track">
+                <div class="bar-fill bar-paid" [style.width.%]="getBarWidth(m.paid_amount, maxMonthlyAmount())"></div>
+                <div class="bar-fill bar-unpaid" [style.width.%]="getBarWidth(m.total_amount - m.paid_amount, maxMonthlyAmount())"></div>
+              </div>
+              <div class="bar-value">{{ m.total_amount | number:'1.0-0' }}</div>
+            </div>
+          }
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot dot-success"></span> Plaćeno</span>
+          <span class="legend-item"><span class="legend-dot dot-warning"></span> Neplaćeno</span>
+        </div>
+      }
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="card">
+      <h3 class="card-title">Načini plaćanja</h3>
+      @if (paymentMethods().length === 0) {
+        <div class="empty-state"><p>Nema uplata</p></div>
+      } @else {
+        <div class="methods-grid">
+          @for (pm of paymentMethods(); track pm.payment_method) {
+            <div class="method-card">
+              <span class="material-icons-outlined method-icon">{{ getMethodIcon(pm.payment_method) }}</span>
+              <div class="method-name">{{ getMethodName(pm.payment_method) }}</div>
+              <div class="method-count">{{ pm.count }} uplata</div>
+              <div class="method-amount">{{ pm.total_amount | number:'1.0-0' }} RSD</div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (overview()) {
+        <div class="extra-stats">
+          <div class="extra-stat">
+            <span class="extra-label">Ukupno uplata</span>
+            <span class="extra-value">{{ overview()!.total_payments }}</span>
+          </div>
+          <div class="extra-stat">
+            <span class="extra-label">Prosečna uplata</span>
+            <span class="extra-value">{{ overview()!.avg_payment_amount | number:'1.0-0' }} RSD</span>
+          </div>
+          <div class="extra-stat">
+            <span class="extra-label">Ukupan prihod</span>
+            <span class="extra-value">{{ overview()!.total_revenue | number:'1.0-0' }} RSD</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- By Property -->
+  @if (byProperty().length > 0) {
+    <div class="card section-card">
+      <h3 class="card-title">Po ugovoru</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Ugovor</th>
+              <th>Obaveza</th>
+              <th>Ukupno</th>
+              <th>Plaćeno</th>
+              <th>Zakasnelo</th>
+              <th>Naplata</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of byProperty(); track p.contract_id) {
+              <tr>
+                <td>{{ p.contract_id | slice:0:8 }}...</td>
+                <td>{{ p.total_obligations }}</td>
+                <td>{{ p.total_amount | number:'1.0-0' }} RSD</td>
+                <td class="text-success">{{ p.paid_amount | number:'1.0-0' }} RSD</td>
+                <td>
+                  @if (p.overdue_count > 0) {
+                    <span class="badge badge-danger">{{ p.overdue_count }}</span>
+                  } @else {
+                    <span class="badge badge-success">0</span>
+                  }
+                </td>
+                <td>
+                  <div class="rate-bar-container">
+                    <div class="rate-bar" [style.width.%]="p.collection_rate"
+                      [style.background]="p.collection_rate >= 80 ? 'var(--success)' : p.collection_rate >= 50 ? 'var(--warning)' : 'var(--danger)'">
+                    </div>
+                  </div>
+                  <span class="rate-text">{{ p.collection_rate | number:'1.0-0' }}%</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Overdue Report -->
+  @if (overdueItems().length > 0) {
+    <div class="card section-card">
+      <h3 class="card-title title-danger">
+        <span class="material-icons-outlined">warning</span>
+        Zakasnele obaveze ({{ overdueItems().length }})
+      </h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Tip</th>
+              <th>Iznos</th>
+              <th>Rok</th>
+              <th>Dana kašnjenja</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of overdueItems(); track item.id) {
+              <tr>
+                <td><span class="badge badge-info">{{ item.obligation_type }}</span></td>
+                <td><strong>{{ item.amount | number:'1.0-0' }} RSD</strong></td>
+                <td>{{ item.due_date }}</td>
+                <td>
+                  <span class="badge" [class]="item.days_overdue > 30 ? 'badge-danger' : 'badge-warning'">
+                    {{ item.days_overdue }} dana
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

@@ -16,8 +16,16 @@ pub fn routes() -> Router<AppState> {
 
 async fn create_conversation(State(state): State<AppState>, auth: AuthUser, Json(body): Json<CreateConversationRequest>) -> AppResult<Json<serde_json::Value>> {
     if auth.user_id != body.landlord_id && auth.user_id != body.tenant_id { return Err(AppError::Forbidden); }
-    let existing = sqlx::query_as::<_, Conversation>("SELECT * FROM conversations WHERE contract_id = $1")
-        .bind(body.contract_id).fetch_optional(&state.db).await?;
+    //let existing = sqlx::query_as::<_, Conversation>("SELECT * FROM conversations WHERE contract_id = $1")
+    //    .bind(body.contract_id).fetch_optional(&state.db).await?;
+    
+    let existing = sqlx::query_as::<_, Conversation>(
+        "SELECT * FROM conversations WHERE landlord_id = $1 AND tenant_id = $2"
+    )
+    .bind(body.landlord_id)
+    .bind(body.tenant_id)
+    .fetch_optional(&state.db).await?;
+    
     if let Some(conv) = existing { return Ok(Json(serde_json::to_value(conv).unwrap())); }
 
     let conv = sqlx::query_as::<_, Conversation>(

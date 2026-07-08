@@ -1,4 +1,5 @@
 use axum::{extract::{Path, Query, State}, routing::{get, post}, Json, Router};
+use axum::http::StatusCode;
 use serde::Deserialize;
 use shared::{AppError, AppResult, AuthUser, Claims};
 use uuid::Uuid;
@@ -15,6 +16,7 @@ pub fn routes() -> Router<AppState> {
         .route("/tenants", get(list_tenants))
         .route("/users", get(list_users))
         .route("/users/{id}", get(get_user))
+        .route("/internal/users/{id}", get(get_user_by_id))
 }
 
 async fn register(
@@ -106,6 +108,25 @@ async fn login(
     };
 
     Ok(Json(serde_json::to_value(response).unwrap()))
+}
+
+async fn get_user_by_id(
+    State(state): State<AppState>,
+    Path(user_id): Path<Uuid>,
+) -> Result<Json<PublicUser>, StatusCode> {
+    let user = sqlx::query_as::<_, PublicUser>(
+        "SELECT id, first_name, last_name FROM users WHERE id = $1"
+    )
+    .bind(user_id)
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|e| {
+        eprintln!("Database error: {:?}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?
+    .ok_or(StatusCode::NOT_FOUND)?;
+
+    Ok(Json(user))
 }
 
 async fn me(

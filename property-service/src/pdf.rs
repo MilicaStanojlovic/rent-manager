@@ -53,11 +53,11 @@ pub fn generate_contract_pdf(data: &ContractPdfData) -> Result<Vec<u8>, String> 
     y -= 12.0;
 
     // ─── Broj ugovora i datum ───
-    current_layer.use_text(
-        &format!("Broj ugovora: {}", data.contract_id),
-        9.0, Mm(left_margin), Mm(y), &font,
-    );
-    y -= 5.0;
+    // current_layer.use_text(
+    //     &format!("Broj ugovora: {}", data.contract_id),
+    //     9.0, Mm(left_margin), Mm(y), &font,
+    // );
+    //y -= 5.0;
     current_layer.use_text(
         &format!("Datum kreiranja: {}", data.created_at),
         9.0, Mm(left_margin), Mm(y), &font,

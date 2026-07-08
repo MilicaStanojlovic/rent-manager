@@ -19,6 +19,8 @@ export class MaintenanceListComponent implements OnInit {
   statusFilter = '';
   priorityFilter = '';
 
+  previewImage = signal<string | null>(null);
+
   constructor(public auth: AuthService, private maintenanceService: MaintenanceService) {}
 
   ngOnInit() { this.load(); }
@@ -32,6 +34,15 @@ export class MaintenanceListComponent implements OnInit {
       next: (d) => { this.requests.set(d); this.loading.set(false); },
       error: () => this.loading.set(false),
     });
+  }
+
+  openPreview(url: string, event: Event) {
+    event.stopPropagation();
+    this.previewImage.set(url);
+  }
+
+  closePreview() {
+    this.previewImage.set(null);
   }
 
   getPriorityBadge(p: string): string {

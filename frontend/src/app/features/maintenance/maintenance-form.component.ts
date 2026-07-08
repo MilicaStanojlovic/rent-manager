@@ -6,6 +6,7 @@ import { MaintenanceService } from '../../core/services/maintenance.service';
 import { PropertyService } from '../../core/services/property.service';
 import { Property, Contract } from '../../core/models';
 import { FileUploadComponent } from '../../shared/components/file-upload.component';
+import { NgForm } from '@angular/forms'; 
 
 @Component({
   selector: 'app-maintenance-form',
@@ -53,9 +54,13 @@ export class MaintenanceFormComponent implements OnInit {
     }
   }
 
-  onSubmit() {
+  onSubmit(maintenanceForm: NgForm) {
     this.error.set('');
 
+    if (maintenanceForm.invalid) {   
+      this.error.set('Molimo popunite sva obavezna polja');
+      return;
+    }
     if (!this.form.landlord_id) {
       this.error.set('Nije moguće odrediti stanodavca za izabranu nekretninu');
       return;

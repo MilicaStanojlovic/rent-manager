@@ -16,6 +16,16 @@ export class PropertyListComponent implements OnInit {
   properties = signal<Property[]>([]);
   loading = signal(true);
 
+  previewImage = signal<string | null>(null);
+
+  openPreview(url: string, event: Event) {
+    event.stopPropagation();
+    this.previewImage.set(url);
+  }
+
+  closePreview() {
+    this.previewImage.set(null);
+  }
   constructor(public auth: AuthService, private propertyService: PropertyService) {}
 
   ngOnInit() {

@@ -13,6 +13,13 @@ pub enum UserRole {
     SystemAdmin,
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone, sqlx::FromRow)] // Dodaj sqlx::FromRow
+pub struct PublicUser {
+    pub id: Uuid,
+    pub first_name: String,
+    pub last_name: String,
+}
+
 impl std::fmt::Display for UserRole {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {

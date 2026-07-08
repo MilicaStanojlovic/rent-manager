@@ -6,6 +6,8 @@ use axum::{
 use shared::{AppError, AppResult, AuthUser, UserRole};
 use uuid::Uuid;
 use validator::Validate;
+use std::collections::HashMap;
+use serde::Deserialize;
 
 use crate::models::*;
 use crate::AppState;
@@ -19,6 +21,36 @@ pub fn routes() -> Router<AppState> {
 }
 
 // ─── Kreiranje prijave kvara (samo tenant) ───
+#[derive(Debug, Deserialize)]
+struct PublicProperty {
+    #[allow(dead_code)]
+    id: Uuid,
+    name: String,
+}
+
+async fn get_property_name(state: &AppState, property_id: Uuid) -> String {
+    let url = format!("{}/api/properties/internal/{}", state.property_service_url, property_id);
+
+    match state.http_client.get(&url).send().await {
+        Ok(resp) if resp.status().is_success() => {
+            match resp.json::<PublicProperty>().await {
+                Ok(property) => property.name,
+                Err(e) => {
+                    eprintln!("Failed to parse property response: {:?}", e);
+                    "nepoznata nekretnina".to_string()
+                }
+            }
+        }
+        Ok(resp) => {
+            eprintln!("Property service returned status: {}", resp.status());
+            "nepoznata nekretnina".to_string()
+        }
+        Err(e) => {
+            eprintln!("Failed to reach property service: {:?}", e);
+            "nepoznata nekretnina".to_string()
+        }
+    }
+}
 
 async fn create_request(
     State(state): State<AppState>,
@@ -70,6 +102,25 @@ async fn create_request(
     .bind(auth.user_id)
     .execute(&state.db)
     .await?;
+
+    // ─── Email: nov kvar prijavljen ───
+    let property_name = get_property_name(&state, body.property_id).await; 
+
+    let mut data = HashMap::new();
+    data.insert("property_name".to_string(), property_name);
+    data.insert("title".to_string(), body.title.clone());
+    data.insert("priority".to_string(), priority.clone());
+    data.insert(
+        "category".to_string(),
+        body.category.clone().unwrap_or_else(|| "Opšte".to_string()),
+    );
+
+    state.notifier.send_notification(
+        "diirrektorr@gmail.com",
+        Some("Direktor"),
+        "MAINTENANCE_REPORTED",
+        data,
+    ).await;
 
     Ok(Json(serde_json::to_value(request).unwrap()))
 }

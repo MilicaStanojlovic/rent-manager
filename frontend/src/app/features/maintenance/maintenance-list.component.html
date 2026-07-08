@@ -53,6 +53,13 @@
               <td>
                 <strong>{{ r.title }}</strong>
                 <div class="desc-preview">{{ r.description }}</div>
+                @if (r.image_url) {
+                  <img
+                    [src]="r.image_url"
+                    alt="Slika kvara"
+                    class="thumbnail"
+                    (click)="openPreview(r.image_url, $event)">
+                }
               </td>
               <td>{{ getCategoryLabel(r.category) }}</td>
               <td><span class="badge" [class]="getPriorityBadge(r.priority)">{{ getPriorityLabel(r.priority) }}</span></td>
@@ -78,3 +85,11 @@
     </div>
   }
 </div>
+@if (previewImage()) {
+  <div class="image-modal-overlay" (click)="closePreview()">
+    <div class="image-modal-content" (click)="$event.stopPropagation()">
+      <button class="image-modal-close" (click)="closePreview()">✕</button>
+      <img [src]="previewImage()" alt="Slika kvara uvećano">
+    </div>
+  </div>
+}

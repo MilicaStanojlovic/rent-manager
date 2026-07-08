@@ -9,7 +9,7 @@
   }
 
   <div class="card">
-    <form (ngSubmit)="onSubmit()">
+    <form #maintenanceForm="ngForm" (ngSubmit)="onSubmit(maintenanceForm)">
       <div class="form-group">
         <label for="property_id">Nekretnina</label>
         <select id="property_id" class="form-control" [(ngModel)]="form.property_id"
@@ -68,7 +68,7 @@
 
       <div class="form-actions">
         <a routerLink="/maintenance" class="btn btn-secondary">Otkaži</a>
-        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        <button type="submit" class="btn btn-primary" [disabled]="loading() || maintenanceForm.invalid">
           @if (loading()) { <span class="spinner"></span> }
           Prijavi kvar
         </button>

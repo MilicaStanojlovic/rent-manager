@@ -86,6 +86,23 @@ services:
       timeout: 5s
       retries: 5
 
+  db-messages:
+    image: postgres:16-alpine
+    container_name: rent-db-messages
+    environment:
+      POSTGRES_DB: rent_messages
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5438:5432"
+    volumes:
+      - db-messages-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # ─── Rust mikroservisi ───
 
   auth-service:
@@ -117,6 +134,8 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@db-property:5432/rent_property
       JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      AUTH_SERVICE_URL: http://auth-service:8001
+      NOTIFICATION_SERVICE_URL: http://notification-service:8005
       RUST_LOG: info
     depends_on:
       db-property:
@@ -135,6 +154,8 @@ services:
       DATABASE_URL: postgres://postgres:postgres@db-payments:5432/rent_payments
       JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
       RUST_LOG: info
+    volumes:
+      - uploads-data:/app/uploads
     depends_on:
       db-payments:
         condition: service_healthy
@@ -151,6 +172,8 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@db-maintenance:5432/rent_maintenance
       JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8005
+      PROPERTY_SERVICE_URL: http://property-service:8002
       RUST_LOG: info
     depends_on:
       db-maintenance:
@@ -168,15 +191,32 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@db-notifications:5432/rent_notifications
       JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
-      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      FROM_EMAIL: ${FROM_EMAIL:-noreply@rentmanager.rs}
+      SMTP_USER: ${SMTP_USER:-diirrektorr@gmail.com}
+      SMTP_PASS: ${SMTP_PASS:-vewabzwjufrupwil}
+      FROM_EMAIL: ${FROM_EMAIL:-diirrektorr@gmail.com}
       FROM_NAME: ${FROM_NAME:-RentManager}
       RUST_LOG: info
     depends_on:
       db-notifications:
+        condition: service_healthy
+
+  message-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: message-service
+    container_name: rent-message-service
+    ports:
+      - "8006:8006"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db-messages:5432/rent_messages
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production}
+      RUST_LOG: info
+    depends_on:
+      db-messages:
         condition: service_healthy
 
   # ─── Angular frontend ───
@@ -194,6 +234,7 @@ services:
       - payments-service
       - maintenance-service
       - notification-service
+      - message-service
 
 volumes:
   db-auth-data:
@@ -201,3 +242,5 @@ volumes:
   db-payments-data:
   db-maintenance-data:
   db-notifications-data:
+  db-messages-data:
+  uploads-data:  

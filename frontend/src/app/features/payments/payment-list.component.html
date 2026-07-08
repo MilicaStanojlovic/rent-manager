@@ -61,7 +61,16 @@
               <td><strong>{{ o.amount | number:'1.0-0' }} RSD</strong></td>
               <td>{{ o.due_date }}</td>
               <td><span class="badge" [class]="getStatusBadge(o.status)">{{ getStatusLabel(o.status) }}</span></td>
-              <td>{{ o.description || '—' }}</td>
+              <td>
+                {{ o.description || '—' }}
+                @if (getProofImage(o.id); as proofImg) {
+                  <img
+                    [src]="proofImg"
+                    alt="Dokaz uplate"
+                    class="thumbnail"
+                    (click)="openPreview(proofImg, $event)">
+                }
+              </td>
               @if (auth.isTenant()) {
                 <td>
                   @if (o.status !== 'PAID') {
@@ -125,3 +134,11 @@
     </div>
   }
 </div>
+@if (previewImage()) {
+  <div class="image-modal-overlay" (click)="closePreview()">
+    <div class="image-modal-content" (click)="$event.stopPropagation()">
+      <button class="image-modal-close" (click)="closePreview()">✕</button>
+      <img [src]="previewImage()" alt="Dokaz uplate uvećano">
+    </div>
+  </div>
+}

@@ -53,6 +53,16 @@
         <textarea id="description" class="form-control" [(ngModel)]="form.description" name="description" placeholder="Kratak opis nekretnine..."></textarea>
       </div>
 
+      <div class="form-group">
+        <label>Slika nekretnine (opciono)</label>
+        <app-file-upload
+          label="Dodaj sliku nekretnine"
+          accept="image/jpeg,image/png,image/webp"
+          (uploaded)="form.image_url = $event"
+          (removed)="form.image_url = ''">
+        </app-file-upload>
+      </div>
+      
       <div class="form-actions">
         <a routerLink="/properties" class="btn btn-secondary">Otkaži</a>
         <button type="submit" class="btn btn-primary" [disabled]="loading()">

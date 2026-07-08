@@ -52,7 +52,7 @@ async fn main() {
         .with_state(state)
         .layer(cors);
 
-    let addr = "127.0.0.1:8001";
+    let addr = "0.0.0.0:8001";
     tracing::info!("Auth service listening on {}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();

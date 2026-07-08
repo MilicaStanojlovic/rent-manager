@@ -71,24 +71,28 @@
       <div class="grid-2">
         <div class="form-group">
           <label for="start_date">Datum početka</label>
-          <input id="start_date" type="date" class="form-control" [(ngModel)]="form.start_date" name="start_date" required>
+          <input id="start_date" type="date" class="form-control" [(ngModel)]="form.start_date" name="start_date" required (change)="validateDates()">
         </div>
         <div class="form-group">
           <label for="end_date">Datum kraja</label>
-          <input id="end_date" type="date" class="form-control" [(ngModel)]="form.end_date" name="end_date" required>
+          <input id="end_date" type="date" class="form-control" [(ngModel)]="form.end_date" name="end_date" required (change)="validateDates()">
         </div>
       </div>
+
+      @if (dateError()) {
+        <div class="alert alert-danger">{{ dateError() }}</div>
+      }
 
       <div class="grid-2">
         <div class="form-group">
           <label for="monthly_rent">Mesečna kirija (RSD)</label>
           <input id="monthly_rent" type="number" class="form-control" [(ngModel)]="form.monthly_rent"
-            name="monthly_rent" required min="0" placeholder="npr. 35000">
+            name="monthly_rent" required min="1" placeholder="npr. 35000">
         </div>
         <div class="form-group">
           <label for="deposit">Depozit (RSD)</label>
           <input id="deposit" type="number" class="form-control" [(ngModel)]="form.deposit"
-            name="deposit" required min="0" placeholder="npr. 35000">
+            name="deposit" required min="1" placeholder="npr. 35000">
         </div>
       </div>
 
@@ -107,7 +111,7 @@
 
       <div class="form-actions">
         <a routerLink="/contracts" class="btn btn-secondary">Otkaži</a>
-        <button type="submit" class="btn btn-primary" [disabled]="loading() || !form.tenant_id">
+        <button type="submit" class="btn btn-primary" [disabled]="loading() || !form.tenant_id || !!dateError()">
           @if (loading()) { <span class="spinner"></span> }
           Kreiraj ugovor
         </button>

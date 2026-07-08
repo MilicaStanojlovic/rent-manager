@@ -1,6 +1,6 @@
 use axum::{
     extract::{Path, State},
-    http::header,
+    http::{header, StatusCode}, 
     response::IntoResponse,
     routing::{get, post, put},
     Json, Router,
@@ -8,17 +8,31 @@ use axum::{
 use shared::{AppError, AppResult, AuthUser, UserRole};
 use uuid::Uuid;
 use validator::Validate;
-
+use serde::{Deserialize, Serialize}; 
 use crate::models::*;
 use crate::pdf;
 use crate::AppState;
+use std::collections::HashMap;
 
+#[derive(Debug, Serialize, Deserialize)]
+struct PublicUser {
+    id: Uuid,
+    first_name: String,
+    last_name: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, sqlx::FromRow)]
+struct PublicProperty {
+    id: Uuid,
+    name: String,
+}
 // ─── Property Routes ───
 
 pub fn property_routes() -> Router<AppState> {
     Router::new()
         .route("/", post(create_property).get(list_properties))
         .route("/{id}", get(get_property).put(update_property))
+        .route("/internal/{id}", get(get_property_internal))   
 }
 
 pub fn contract_routes() -> Router<AppState> {
@@ -43,8 +57,8 @@ async fn create_property(
 
     let property = sqlx::query_as::<_, Property>(
         r#"
-        INSERT INTO properties (id, landlord_id, name, address, city, property_type, size_sqm, rooms, description)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        INSERT INTO properties (id, landlord_id, name, address, city, property_type, size_sqm, rooms, description, image_url)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         RETURNING *
         "#,
     )
@@ -57,6 +71,7 @@ async fn create_property(
     .bind(body.size_sqm)
     .bind(body.rooms)
     .bind(&body.description)
+    .bind(&body.image_url)
     .fetch_one(&state.db)
     .await?;
 
@@ -113,6 +128,25 @@ async fn get_property(
     Ok(Json(serde_json::to_value(property).unwrap()))
 }
 
+async fn get_property_internal(
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<PublicProperty>, StatusCode> {
+    let property = sqlx::query_as::<_, PublicProperty>(
+        "SELECT id, name FROM properties WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|e| {
+        eprintln!("Database error: {:?}", e);
+        StatusCode::INTERNAL_SERVER_ERROR
+    })?
+    .ok_or(StatusCode::NOT_FOUND)?;
+
+    Ok(Json(property))
+}
+
 async fn update_property(
     State(state): State<AppState>,
     auth: AuthUser,
@@ -129,8 +163,9 @@ async fn update_property(
             size_sqm = COALESCE($5, size_sqm),
             rooms = COALESCE($6, rooms),
             description = COALESCE($7, description),
+            image_url = COALESCE($8, image_url),
             updated_at = NOW()
-        WHERE id = $8 AND landlord_id = $9
+        WHERE id = $9 AND landlord_id = $10
         RETURNING *
         "#,
     )
@@ -141,6 +176,7 @@ async fn update_property(
     .bind(body.size_sqm)
     .bind(body.rooms)
     .bind(&body.description)
+    .bind(&body.image_url)
     .bind(id)
     .bind(auth.user_id)
     .fetch_optional(&state.db)
@@ -162,18 +198,14 @@ async fn create_contract(
     }
     body.validate().map_err(|e| AppError::BadRequest(e.to_string()))?;
 
-    // Proveri da li nekretnina pripada stanodavcu
-    let property_exists = sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS(SELECT 1 FROM properties WHERE id = $1 AND landlord_id = $2)",
+    let property = sqlx::query_as::<_, Property>(
+        "SELECT * FROM properties WHERE id = $1 AND landlord_id = $2",
     )
     .bind(body.property_id)
     .bind(auth.user_id)
-    .fetch_one(&state.db)
-    .await?;
-
-    if !property_exists {
-        return Err(AppError::NotFound("Property not found".into()));
-    }
+    .fetch_optional(&state.db)
+    .await?
+    .ok_or(AppError::NotFound("Property not found".into()))?;
 
     let contract = sqlx::query_as::<_, Contract>(
         r#"
@@ -193,6 +225,20 @@ async fn create_contract(
     .bind(&body.notes)
     .fetch_one(&state.db)
     .await?;
+
+    // ─── Email: novi ugovor kreiran ───
+    let mut data = HashMap::new();
+    data.insert("property_name".to_string(), property.name.clone());
+    data.insert("start_date".to_string(), contract.start_date.to_string());
+    data.insert("end_date".to_string(), contract.end_date.to_string());
+    data.insert("monthly_rent".to_string(), format!("{:.0}", contract.monthly_rent));
+
+    state.notifier.send_notification(
+        "diirrektorr@gmail.com",
+        Some("Direktor"),
+        "CONTRACT_CREATED",
+        data,
+    ).await;
 
     Ok(Json(serde_json::to_value(contract).unwrap()))
 }
@@ -262,9 +308,58 @@ async fn update_contract_status(
     .await?
     .ok_or(AppError::NotFound("Contract not found".into()))?;
 
+    if body.status == "TERMINATED" {
+        let property_name = sqlx::query_scalar::<_, String>(
+            "SELECT name FROM properties WHERE id = $1",
+        )
+        .bind(contract.property_id)
+        .fetch_optional(&state.db)
+        .await?
+        .unwrap_or_else(|| "nepoznata nekretnina".to_string());
+
+        let mut data = HashMap::new();
+        data.insert(
+            "message".to_string(),
+            format!(
+                "Ugovor za nekretninu \"{}\" je raskinut (datum: {}).",
+                property_name, contract.end_date
+            ),
+        );
+
+        state.notifier.send_notification(
+            "diirrektorr@gmail.com",
+            Some("Direktor"),
+            "GENERAL_MESSAGE",
+            data,
+        ).await;
+    }
+
     Ok(Json(serde_json::to_value(contract).unwrap()))
 }
 
+async fn get_user_name(state: &AppState, user_id: Uuid) -> String {
+    let url = format!("{}/api/auth/internal/users/{}", state.auth_service_url, user_id);
+
+    match state.http_client.get(&url).send().await {
+        Ok(resp) if resp.status().is_success() => {
+            match resp.json::<PublicUser>().await {
+                Ok(user) => format!("{} {}", user.first_name, user.last_name),
+                Err(e) => {
+                    eprintln!("Failed to parse user response: {:?}", e);
+                    format!("Nepoznat korisnik ({})", &user_id.to_string()[..8])
+                }
+            }
+        }
+        Ok(resp) => {
+            eprintln!("Auth service returned status: {}", resp.status());
+            format!("Nepoznat korisnik ({})", &user_id.to_string()[..8])
+        }
+        Err(e) => {
+            eprintln!("Failed to reach auth service: {:?}", e);
+            format!("Nepoznat korisnik ({})", &user_id.to_string()[..8])
+        }
+    }
+}
 // ─── PDF Download ───
 
 async fn download_contract_pdf(
@@ -284,8 +379,11 @@ async fn download_contract_pdf(
         .await?
         .ok_or(AppError::NotFound("Property not found".into()))?;
 
-    let landlord_name = format!("Stanodavac (ID: {})", &contract.landlord_id.to_string()[..8]);
-    let tenant_name = format!("Podstanar (ID: {})", &contract.tenant_id.to_string()[..8]);
+    let landlord = get_user_name(&state, contract.landlord_id).await;
+    let tenant = get_user_name(&state, contract.tenant_id).await;
+
+    let landlord_name = format!("Stanodavac ({})", landlord);
+    let tenant_name = format!("Podstanar ({})", tenant);
 
     let pdf_data = pdf::ContractPdfData {
         contract_id: contract.id.to_string(),

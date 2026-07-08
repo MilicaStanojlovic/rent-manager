@@ -37,6 +37,7 @@ export class ContractFormComponent implements OnInit {
   };
   loading = signal(false);
   error = signal('');
+  dateError = signal('');
 
   constructor(
     private propertyService: PropertyService,
@@ -60,6 +61,32 @@ export class ContractFormComponent implements OnInit {
       },
       error: () => this.tenantsLoading.set(false),
     });
+  }
+
+  validateDates(): boolean {
+    this.dateError.set('');
+
+    if (!this.form.start_date || !this.form.end_date) {
+      return true; // required atribut u HTML-u već hvata prazna polja
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const start = new Date(this.form.start_date);
+    const end = new Date(this.form.end_date);
+
+    if (start < today) {
+      this.dateError.set('Datum početka mora biti u budućnosti (danas ili kasnije).');
+      return false;
+    }
+
+    if (end <= start) {
+      this.dateError.set('Datum kraja mora biti posle datuma početka.');
+      return false;
+    }
+
+    return true;
   }
 
   onTenantSearch() {
@@ -105,6 +132,20 @@ export class ContractFormComponent implements OnInit {
 
     if (!this.form.tenant_id) {
       this.error.set('Morate izabrati podstanara');
+      return;
+    }
+
+    if (!this.validateDates()) {   
+      return;
+    }
+
+    if (this.form.monthly_rent <= 0) {                    
+      this.error.set('Mesečna kirija mora biti veća od 0');
+      return;
+    }
+
+    if (this.form.deposit <= 0) {                          
+      this.error.set('Depozit mora biti veći od 0');
       return;
     }
 

@@ -16,6 +16,7 @@ pub struct Property {
     pub size_sqm: Option<f64>,
     pub rooms: Option<i32>,
     pub description: Option<String>,
+    pub image_url: Option<String>,
     pub is_active: bool,
     pub created_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
@@ -32,6 +33,7 @@ pub struct CreatePropertyRequest {
     pub size_sqm: Option<f64>,
     pub rooms: Option<i32>,
     pub description: Option<String>,
+    pub image_url: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -43,6 +45,7 @@ pub struct UpdatePropertyRequest {
     pub size_sqm: Option<f64>,
     pub rooms: Option<i32>,
     pub description: Option<String>,
+    pub image_url: Option<String>,
 }
 
 // ─── Contract ───

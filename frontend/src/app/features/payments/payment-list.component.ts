@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { PaymentService } from '../../core/services/payment.service';
-import { Obligation, ObligationSummary } from '../../core/models';
+import { Obligation, ObligationSummary,Payment  } from '../../core/models';
 import { FileUploadComponent } from '../../shared/components/file-upload.component';
 
 @Component({
@@ -15,6 +15,7 @@ import { FileUploadComponent } from '../../shared/components/file-upload.compone
 })
 export class PaymentListComponent implements OnInit {
   obligations = signal<Obligation[]>([]);
+  payments = signal<Payment[]>([]); 
   summary = signal<ObligationSummary | null>(null);
   loading = signal(true);
   statusFilter = '';
@@ -23,11 +24,13 @@ export class PaymentListComponent implements OnInit {
   payForm = { amount: 0, payment_date: '', payment_method: 'TRANSFER', note: '', proof_url: '' };
   payLoading = signal(false);
   payError = signal('');
-
+  previewImage = signal<string | null>(null); 
+  
   constructor(public auth: AuthService, private paymentService: PaymentService) {}
 
   ngOnInit() {
     this.loadObligations();
+    this.loadPayments();
     this.paymentService.getSummary().subscribe({ next: (d) => this.summary.set(d) });
   }
 
@@ -40,6 +43,31 @@ export class PaymentListComponent implements OnInit {
     });
   }
 
+   loadPayments() {   // ← novo
+    this.paymentService.getPayments().subscribe({
+      next: (d) => this.payments.set(d),
+    });
+  }
+
+  getProofImage(obligationId: string): string | null {
+    const payment = this.payments()
+      .filter(p => p.obligation_id === obligationId && p.proof_url)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+
+    if (!payment?.proof_url) return null;
+
+    const isImage = /\.(jpe?g|png|webp|gif)$/i.test(payment.proof_url);
+    return isImage ? payment.proof_url : null;
+  }
+
+  openPreview(url: string, event: Event) {   
+    event.stopPropagation();
+    this.previewImage.set(url);
+  }
+
+  closePreview() {  
+    this.previewImage.set(null);
+  }
   getStatusBadge(s: string): string {
     switch (s) {
       case 'PAID': return 'badge-success';
@@ -102,6 +130,7 @@ export class PaymentListComponent implements OnInit {
         this.payLoading.set(false);
         this.closePayment();
         this.loadObligations();
+        this.loadPayments();
         this.paymentService.getSummary().subscribe({ next: (d) => this.summary.set(d) });
       },
       error: (err) => {

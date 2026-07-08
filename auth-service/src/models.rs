@@ -45,6 +45,13 @@ impl From<User> for UserResponse {
     }
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone, sqlx::FromRow)]
+pub struct PublicUser {
+    pub id: Uuid,
+    pub first_name: String,
+    pub last_name: String,
+}
+
 #[derive(Debug, Deserialize, Validate)]
 pub struct RegisterRequest {
     #[validate(email(message = "Invalid email"))]

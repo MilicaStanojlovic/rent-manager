@@ -35,7 +35,15 @@
         <tbody>
           @for (p of properties(); track p.id) {
             <tr>
-              <td><strong>{{ p.name }}</strong></td>
+              <td><strong>{{ p.name }}</strong>
+              @if (p.image_url) {
+              <img
+                [src]="p.image_url"
+                alt="Slika nekretnine"
+                class="thumbnail"
+                (click)="openPreview(p.image_url, $event)">
+              }
+              </td>
               <td>{{ p.address }}</td>
               <td>{{ p.city }}</td>
               <td><span class="badge badge-info">{{ getTypeLabel(p.property_type) }}</span></td>
@@ -53,3 +61,11 @@
     </div>
   }
 </div>
+@if (previewImage()) {
+  <div class="image-modal-overlay" (click)="closePreview()">
+    <div class="image-modal-content" (click)="$event.stopPropagation()">
+      <button class="image-modal-close" (click)="closePreview()">✕</button>
+      <img [src]="previewImage()" alt="Slika nekretnine uvećano">
+    </div>
+  </div>
+}

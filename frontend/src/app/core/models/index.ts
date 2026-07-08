@@ -42,6 +42,7 @@ export interface Property {
   size_sqm?: number;
   rooms?: number;
   description?: string;
+  image_url?: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -55,6 +56,7 @@ export interface CreatePropertyRequest {
   size_sqm?: number;
   rooms?: number;
   description?: string;
+  image_url?: string;
 }
 
 // ─── Contract ───

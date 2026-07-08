@@ -56,7 +56,7 @@ async fn main() {
         .with_state(state)
         .layer(cors);
 
-    let addr = "127.0.0.1:8005";
+    let addr = "0.0.0.0:8005";
     tracing::info!("Notification service listening on {}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
